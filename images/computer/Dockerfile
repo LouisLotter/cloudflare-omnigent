@@ -34,14 +34,14 @@
 
 ARG OMNIGENT_REPO=https://github.com/LouisLotter/omnigent.git
 ARG OMNIGENT_COMMIT=5daae927238cde7bc2998943b457ebf36422dd55
-ARG PYTHON_IMAGE=python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
-ARG NODE_IMAGE=node:22-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d
+ARG PYTHON_IMAGE=python:3.12-slim@sha256:83a3d520b9b3bb2e3e81f8fec33f263e4f51c64f08673e16aba0830a2d4a5a4b
+ARG NODE_IMAGE=node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
 ARG SANDBOX_IMAGE=docker.io/cloudflare/sandbox:1.0.0@sha256:5bc187515bad0d9d486a4f1476f7d8ad39fe97c57965f044e4b0a0dcc93eac06
 # Trust pins over the fork's lock, hash-checked (see the builder stage).
-ARG CERTIFI_PIN="certifi==2026.10.23 --hash=sha256:e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1"
-ARG PIP_PIN="pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13"
+ARG CERTIFI_PIN="certifi==2026.11.20 --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+ARG PIP_PIN="pip==26.3.1 --hash=sha256:5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb"
 # uv for the builder, hash-checked: the base image's pip (25.0.1) would accept a forged chain.
-ARG UV_PIN="uv==0.13.7 --hash=sha256:2c9bdc4a872b60a93c5f26c0791089ea11585a4f9d3b3c017d78eb8487505e25 --hash=sha256:8b8ac028ae4ebb2a3f9d04907c61794f2cf8d7a7002bfbb4019a3dee28351fb2"
+ARG UV_PIN="uv==0.14.0 --hash=sha256:db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66 --hash=sha256:f8931a38a233d76dcd5ce36056d53d5e9cd3d68b0eecbd8a4efdf059abdd731c"
 
 # ── Omnigent's source at the pinned commit ───────────────────────────────────────────────
 FROM scratch AS omnigent-src
@@ -170,18 +170,18 @@ FROM runtime-base AS runtime
 # (.github/workflows/tool-versions.yml): it records the digests with the cli-digests stage
 # above, from an install whose registry signatures (and Codex's provenance) it has checked, and
 # this build then checks them in an independent install.
-ARG CLAUDE_CODE_VERSION=2.1.319
-ARG CODEX_VERSION=0.167.0
-ARG CLAUDE_CODE_TREE_SHA256=a2f1335c60dcc27c1cdb4f8e79dfcb141a82e4b21a89603830460c1afbdfb4e1
-ARG CLAUDE_CODE_INSTALLED_SHA256=a2d27dfca0f24e9021fb40e41a955ffe656835cebefe198bf0b9b2462685cbaa
-ARG CODEX_TREE_SHA256=1e97504a8f4512fa90a226702d297a128240acafbad814965e250ab23cca8395
+ARG CLAUDE_CODE_VERSION=2.1.353
+ARG CODEX_VERSION=0.179.0
+ARG CLAUDE_CODE_TREE_SHA256=7c345ccb30b0956f29ba1cd8ec9cc047c26b49adaf954f092e5fece084461a40
+ARG CLAUDE_CODE_INSTALLED_SHA256=6c2f312b64747433d7e8b05d95817b659e158ab6539365e84fbde3764758308f
+ARG CODEX_TREE_SHA256=0ff7736edd0514c5772a448618491ee3a1a70be55d30010287419286825baa1f
 RUN --mount=type=bind,source=images/computer/install_clis.sh,target=/cfo-build/install_clis.sh \
     sh /cfo-build/install_clis.sh check
 
 # gh, checked: the fork's own pin since 3d7f7d08c, a release built with Go 1.27.3, whose
 # crypto/x509 refuses chains through the compromised eMudhra keys.
-ARG GH_VERSION=2.103.3
-ARG GH_SHA256_AMD64=4c806978ffce1cec70853302a56d70ac6da4f19bae7adca4e1a8ab00633dd91d
+ARG GH_VERSION=2.108.0
+ARG GH_SHA256_AMD64=09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
 RUN set -eu; \
     curl -fsSL -o /tmp/gh.tar.gz \
       "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz"; \
